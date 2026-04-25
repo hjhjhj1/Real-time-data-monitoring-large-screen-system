@@ -39,10 +39,7 @@ function broadcast(data) {
 wss.on('connection', (ws) => {
   console.log('New client connected');
   
-  ws.send(JSON.stringify({
-    type: 'initial',
-    data: dataGenerator.getInitialData()
-  }));
+  ws.send(JSON.stringify(dataGenerator.getInitialData()));
 
   ws.on('message', (message) => {
     try {

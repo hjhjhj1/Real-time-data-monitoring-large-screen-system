@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import ReactECharts from 'echarts-for-react';
-import * as echarts from 'echarts';
 import './ChartStyles.css';
 
 const GeoDistributionChart = ({ data, onDrillDown }) => {
@@ -11,6 +10,7 @@ const GeoDistributionChart = ({ data, onDrillDown }) => {
       };
     }
 
+    const sortedData = [...data].sort((a, b) => (b.value[2] || 0) - (a.value[2] || 0));
     const maxValue = Math.max(...data.map(item => item.value[2] || 0));
     const minValue = Math.min(...data.map(item => item.value[2] || 0));
 
@@ -25,111 +25,121 @@ const GeoDistributionChart = ({ data, onDrillDown }) => {
           color: '#fff'
         },
         formatter: (params) => {
-          return `${params.name}<br/>热度: ${params.value[2] || 0}`;
+          return `${params.name}<br/>订单量: ${params.value}`;
+        }
+      },
+      legend: {
+        data: ['城市热度'],
+        textStyle: {
+          color: '#b0bec5'
+        },
+        top: 0
+      },
+      grid: {
+        left: '3%',
+        right: '15%',
+        bottom: '3%',
+        top: '15%',
+        containLabel: true
+      },
+      xAxis: {
+        type: 'value',
+        axisLabel: {
+          color: '#b0bec5'
+        },
+        axisLine: {
+          lineStyle: {
+            color: 'rgba(79, 195, 247, 0.3)'
+          }
+        },
+        splitLine: {
+          lineStyle: {
+            color: 'rgba(79, 195, 247, 0.1)'
+          }
+        }
+      },
+      yAxis: {
+        type: 'category',
+        data: sortedData.map(item => item.name),
+        axisLabel: {
+          color: '#b0bec5',
+          fontSize: 11
+        },
+        axisLine: {
+          lineStyle: {
+            color: 'rgba(79, 195, 247, 0.3)'
+          }
+        },
+        splitLine: {
+          show: false
         }
       },
       visualMap: {
+        show: true,
         min: minValue,
         max: maxValue,
+        left: 'right',
+        top: 'center',
         calculable: true,
         inRange: {
           color: ['#50a3ba', '#eac736', '#d94e5d']
         },
         textStyle: {
           color: '#b0bec5'
-        },
-        left: '5%',
-        bottom: '5%'
-      },
-      geo: {
-        map: 'china',
-        roam: false,
-        zoom: 1.2,
-        label: {
-          emphasis: {
-            show: false
-          }
-        },
-        itemStyle: {
-          normal: {
-            areaColor: 'rgba(79, 195, 247, 0.1)',
-            borderColor: 'rgba(79, 195, 247, 0.5)'
-          },
-          emphasis: {
-            areaColor: 'rgba(79, 195, 247, 0.3)'
-          }
-        },
-        center: [104, 35],
-        aspectScale: 0.75
+        }
       },
       series: [
         {
-          name: '地理分布',
-          type: 'scatter',
-          coordinateSystem: 'geo',
-          data: data.map(item => ({
+          name: '城市热度',
+          type: 'bar',
+          data: sortedData.map((item, index) => ({
             name: item.name,
-            value: item.value,
+            value: item.value[2] || 0,
             itemStyle: {
               color: item.value[2] > maxValue * 0.7 ? '#ff4d4f' : 
                      item.value[2] > maxValue * 0.4 ? '#ffa940' : '#4fc3f7'
             }
           })),
-          symbolSize: (val) => {
-            const size = (val[2] - minValue) / (maxValue - minValue + 1) * 15 + 8;
-            return size;
-          },
           label: {
             show: true,
-            formatter: '{b}',
             position: 'right',
             color: '#fff',
-            fontSize: 10
+            fontSize: 11,
+            formatter: '{c}'
           },
+          barWidth: '60%',
           emphasis: {
-            label: {
-              show: true
+            itemStyle: {
+              shadowBlur: 10,
+              shadowColor: 'rgba(79, 195, 247, 0.5)'
             }
           }
         },
         {
-          name: 'Top 5',
-          type: 'effectScatter',
-          coordinateSystem: 'geo',
-          data: data
-            .sort((a, b) => b.value[2] - a.value[2])
-            .slice(0, 3)
-            .map(item => ({
-              name: item.name,
-              value: item.value
-            })),
-          symbolSize: (val) => {
-            const size = (val[2] - minValue) / (maxValue - minValue + 1) * 20 + 10;
-            return size;
-          },
-          showEffectOn: 'render',
-          rippleEffect: {
-            brushType: 'stroke',
-            scale: 4,
-            period: 3
-          },
-          itemStyle: {
-            color: '#ff4d4f',
-            shadowBlur: 10,
-            shadowColor: '#ff4d4f'
-          },
-          emphasis: {
-            scale: 1.5
-          },
-          zlevel: 1
+          name: 'Top 3 城市',
+          type: 'scatter',
+          data: sortedData.slice(0, 3).map((item, index) => ({
+            name: item.name,
+            value: [item.value[2] || 0, sortedData.length - 1 - index],
+            symbolSize: 25,
+            itemStyle: {
+              color: '#ff4d4f',
+              shadowBlur: 15,
+              shadowColor: '#ff4d4f'
+            },
+            label: {
+              show: true,
+              formatter: `🔥 Top ${index + 1}`,
+              position: 'left',
+              color: '#ff4d4f',
+              fontSize: 10,
+              fontWeight: 'bold'
+            }
+          }))
         }
       ]
     };
   }, [data]);
-
-  // 注册中国地图（如果echarts没有内置）
-  // 注意：这里简化处理，实际项目中需要引入 china.js 或者使用自定义 geoJSON
-  // 为了演示，我们使用简化的配置
 
   const onEvents = {
     click: (params) => {
