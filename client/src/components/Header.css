@@ -1,0 +1,183 @@
+.header-container {
+  height: 80px;
+  background: linear-gradient(180deg, rgba(15, 35, 65, 0.9) 0%, rgba(10, 31, 60, 0.8) 100%);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  border-bottom: 1px solid rgba(79, 195, 247, 0.3);
+}
+
+.header-decoration {
+  position: absolute;
+  top: 0;
+  width: 30%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #4fc3f7);
+}
+
+.header-decoration-left {
+  left: 0;
+}
+
+.header-decoration-right {
+  right: 0;
+  background: linear-gradient(90deg, #4fc3f7, transparent);
+}
+
+.header-content {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.system-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.title-icon {
+  font-size: 1.8rem;
+}
+
+.system-title h1 {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #4fc3f7;
+  text-shadow: 0 0 10px rgba(79, 195, 247, 0.5);
+}
+
+.system-time {
+  color: #b0bec5;
+  font-size: 0.9rem;
+}
+
+.header-metrics {
+  display: flex;
+  gap: 30px;
+}
+
+.metric-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 20px;
+  background: rgba(79, 195, 247, 0.1);
+  border: 1px solid rgba(79, 195, 247, 0.3);
+  border-radius: 8px;
+  min-width: 120px;
+}
+
+.metric-label {
+  color: #b0bec5;
+  font-size: 0.85rem;
+}
+
+.metric-value {
+  color: #4fc3f7;
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-shadow: 0 0 5px rgba(79, 195, 247, 0.5);
+  transition: all 0.3s ease;
+}
+
+.metric-value.alert {
+  color: #ff4d4f;
+  text-shadow: 0 0 5px rgba(255, 77, 79, 0.5);
+  animation: pulse-alert 1s infinite;
+}
+
+@keyframes pulse-alert {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* 1920x1080 分辨率样式 */
+.layout-container[data-screen="1920x1080"] .header-container {
+  height: 60px;
+  padding: 0 20px;
+}
+
+.layout-container[data-screen="1920x1080"] .system-title h1 {
+  font-size: 1.4rem;
+}
+
+.layout-container[data-screen="1920x1080"] .title-icon {
+  font-size: 1.4rem;
+}
+
+.layout-container[data-screen="1920x1080"] .system-time {
+  font-size: 0.8rem;
+}
+
+.layout-container[data-screen="1920x1080"] .header-metrics {
+  gap: 15px;
+}
+
+.layout-container[data-screen="1920x1080"] .metric-item {
+  padding: 5px 12px;
+  min-width: 90px;
+  gap: 3px;
+}
+
+.layout-container[data-screen="1920x1080"] .metric-label {
+  font-size: 0.75rem;
+}
+
+.layout-container[data-screen="1920x1080"] .metric-value {
+  font-size: 1.2rem;
+}
+
+/* 3840x2160 分辨率样式 */
+.layout-container[data-screen="3840x2160"] .header-container {
+  height: 120px;
+  padding: 0 50px;
+  border-bottom-width: 2px;
+}
+
+.layout-container[data-screen="3840x2160"] .header-decoration {
+  height: 4px;
+}
+
+.layout-container[data-screen="3840x2160"] .system-title h1 {
+  font-size: 2.8rem;
+}
+
+.layout-container[data-screen="3840x2160"] .title-icon {
+  font-size: 2.8rem;
+}
+
+.layout-container[data-screen="3840x2160"] .system-time {
+  font-size: 1.3rem;
+}
+
+.layout-container[data-screen="3840x2160"] .header-metrics {
+  gap: 45px;
+}
+
+.layout-container[data-screen="3840x2160"] .metric-item {
+  padding: 12px 30px;
+  min-width: 180px;
+  gap: 8px;
+  border-width: 2px;
+  border-radius: 12px;
+}
+
+.layout-container[data-screen="3840x2160"] .metric-label {
+  font-size: 1.2rem;
+}
+
+.layout-container[data-screen="3840x2160"] .metric-value {
+  font-size: 2.2rem;
+}
