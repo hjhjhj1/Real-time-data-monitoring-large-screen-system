@@ -1,0 +1,81 @@
+.alert-indicator {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  display: flex;
+  gap: 10px;
+}
+
+.alert-item {
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-weight: bold;
+  animation: pulse 1s infinite;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.alert-item.error-rate {
+  background-color: rgba(255, 77, 79, 0.9);
+  border: 1px solid #ff4d4f;
+  color: #fff;
+}
+
+.alert-item.cpu {
+  background-color: rgba(255, 140, 0, 0.9);
+  border: 1px solid #ff8c00;
+  color: #fff;
+}
+
+.alert-icon {
+  font-size: 1.2rem;
+}
+
+.alert-text {
+  font-size: 0.9rem;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.02); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* 1920x1080 分辨率样式 */
+.layout-container[data-screen="1920x1080"] .alert-item {
+  padding: 6px 12px;
+  gap: 6px;
+}
+
+.layout-container[data-screen="1920x1080"] .alert-icon {
+  font-size: 1rem;
+}
+
+.layout-container[data-screen="1920x1080"] .alert-text {
+  font-size: 0.8rem;
+}
+
+/* 3840x2160 分辨率样式 */
+.layout-container[data-screen="3840x2160"] .alert-indicator {
+  top: 20px;
+  right: 20px;
+  gap: 15px;
+}
+
+.layout-container[data-screen="3840x2160"] .alert-item {
+  padding: 12px 24px;
+  border-radius: 6px;
+  gap: 12px;
+  border-width: 2px;
+}
+
+.layout-container[data-screen="3840x2160"] .alert-icon {
+  font-size: 1.8rem;
+}
+
+.layout-container[data-screen="3840x2160"] .alert-text {
+  font-size: 1.3rem;
+}

@@ -1,0 +1,15 @@
+.chart-wrapper {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* 1920x1080 分辨率调整 */
+.layout-container[data-screen="1920x1080"] .chart-wrapper {
+  font-size: 0.85em;
+}
+
+/* 3840x2160 分辨率调整 */
+.layout-container[data-screen="3840x2160"] .chart-wrapper {
+  font-size: 1.3em;
+}
