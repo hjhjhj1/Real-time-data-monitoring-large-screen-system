@@ -4,6 +4,14 @@ import './DataDrillModal.css';
 const DataDrillModal = ({ isOpen, onClose, type, data, title }) => {
   if (!isOpen) return null;
 
+  const renderEmptyState = (message) => (
+    <div className="empty-state">
+      <div className="empty-icon">📊</div>
+      <div className="empty-message">{message}</div>
+      <div className="empty-hint">数据正在加载中，请稍后再试</div>
+    </div>
+  );
+
   const renderTable = () => {
     switch (type) {
       case 'realtime':
@@ -27,43 +35,57 @@ const DataDrillModal = ({ isOpen, onClose, type, data, title }) => {
     const recentOrders = data?.recentOrders || [];
     const recentUsers = data?.recentUsers || [];
 
+    const hasOrders = Array.isArray(recentOrders) && recentOrders.length > 0;
+    const hasUsers = Array.isArray(recentUsers) && recentUsers.length > 0;
+
+    if (!hasOrders && !hasUsers) {
+      return renderEmptyState('暂无实时数据，正在等待服务器推送...');
+    }
+
     return (
       <div className="tables-container">
-        <div className="table-section">
-          <h3>最近订单</h3>
-          <div className="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>订单号</th>
-                  <th>渠道</th>
-                  <th>金额</th>
-                  <th>用户类型</th>
-                  <th>地区</th>
-                  <th>状态</th>
-                  <th>时间</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentOrders.map((order, index) => (
-                  <tr key={index}>
-                    <td>{order.id}</td>
-                    <td>{order.channel}</td>
-                    <td>¥{order.amount?.toFixed(2)}</td>
-                    <td>{order.userType}</td>
-                    <td>{order.region}</td>
-                    <td className={order.status === '成功' ? 'status-success' : 'status-failed'}>
-                      {order.status}
-                    </td>
-                    <td>{new Date(order.timestamp).toLocaleString('zh-CN')}</td>
+        {hasOrders ? (
+          <div className="table-section">
+            <h3>最近订单</h3>
+            <div className="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>订单号</th>
+                    <th>渠道</th>
+                    <th>金额</th>
+                    <th>用户类型</th>
+                    <th>地区</th>
+                    <th>状态</th>
+                    <th>时间</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {recentOrders.map((order, index) => (
+                    <tr key={index}>
+                      <td>{order.id || '-'}</td>
+                      <td>{order.channel || '-'}</td>
+                      <td>¥{order.amount?.toFixed(2) || '0.00'}</td>
+                      <td>{order.userType || '-'}</td>
+                      <td>{order.region || '-'}</td>
+                      <td className={order.status === '成功' ? 'status-success' : 'status-failed'}>
+                        {order.status || '-'}
+                      </td>
+                      <td>{order.timestamp ? new Date(order.timestamp).toLocaleString('zh-CN') : '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="table-section">
+            <h3>最近订单</h3>
+            {renderEmptyState('暂无订单数据')}
+          </div>
+        )}
 
-        {recentUsers.length > 0 && (
+        {hasUsers && (
           <div className="table-section">
             <h3>用户活跃度</h3>
             <div className="table-wrapper">
@@ -80,11 +102,11 @@ const DataDrillModal = ({ isOpen, onClose, type, data, title }) => {
                 <tbody>
                   {recentUsers.map((user, index) => (
                     <tr key={index}>
-                      <td>{new Date(user.timestamp).toLocaleString('zh-CN')}</td>
-                      <td>{user.newUsers}</td>
-                      <td>{user.activeUsers}</td>
-                      <td>{user.pageViews}</td>
-                      <td>{user.bounceRate?.toFixed(1)}%</td>
+                      <td>{user.timestamp ? new Date(user.timestamp).toLocaleString('zh-CN') : '-'}</td>
+                      <td>{user.newUsers ?? '-'}</td>
+                      <td>{user.activeUsers ?? '-'}</td>
+                      <td>{user.pageViews ?? '-'}</td>
+                      <td>{user.bounceRate != null ? `${user.bounceRate.toFixed(1)}%` : '-'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -98,6 +120,12 @@ const DataDrillModal = ({ isOpen, onClose, type, data, title }) => {
 
   const renderHeatmapTable = () => {
     const recentServer = data?.recentServer || [];
+    const hasData = Array.isArray(recentServer) && recentServer.length > 0;
+
+    if (!hasData) {
+      return renderEmptyState('暂无服务器监控数据');
+    }
+
     return (
       <div className="tables-container">
         <div className="table-section">
@@ -117,14 +145,14 @@ const DataDrillModal = ({ isOpen, onClose, type, data, title }) => {
               <tbody>
                 {recentServer.map((server, index) => (
                   <tr key={index}>
-                    <td>{new Date(server.timestamp).toLocaleString('zh-CN')}</td>
+                    <td>{server.timestamp ? new Date(server.timestamp).toLocaleString('zh-CN') : '-'}</td>
                     <td className={server.cpuUsage > 80 ? 'status-failed' : ''}>
-                      {server.cpuUsage?.toFixed(1)}%
+                      {server.cpuUsage != null ? `${server.cpuUsage.toFixed(1)}%` : '-'}
                     </td>
-                    <td>{server.memoryUsage?.toFixed(1)}%</td>
-                    <td>{server.diskUsage?.toFixed(1)}%</td>
-                    <td>{server.networkIn} KB/s</td>
-                    <td>{server.networkOut} KB/s</td>
+                    <td>{server.memoryUsage != null ? `${server.memoryUsage.toFixed(1)}%` : '-'}</td>
+                    <td>{server.diskUsage != null ? `${server.diskUsage.toFixed(1)}%` : '-'}</td>
+                    <td>{server.networkIn != null ? `${server.networkIn} KB/s` : '-'}</td>
+                    <td>{server.networkOut != null ? `${server.networkOut} KB/s` : '-'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -137,9 +165,23 @@ const DataDrillModal = ({ isOpen, onClose, type, data, title }) => {
 
   const renderGeoTable = () => {
     const recentOrders = data?.recentOrders || [];
+    const hasOrders = Array.isArray(recentOrders) && recentOrders.length > 0;
+
+    if (!hasOrders) {
+      return (
+        <div className="tables-container">
+          <div className="table-section">
+            <h3>地区订单统计</h3>
+            {renderEmptyState('暂无订单数据，无法统计地区分布')}
+          </div>
+        </div>
+      );
+    }
+
     const regionStats = {};
     
     recentOrders.forEach(order => {
+      if (!order.region) return;
       if (!regionStats[order.region]) {
         regionStats[order.region] = { count: 0, totalAmount: 0, success: 0, failed: 0 };
       }
@@ -155,38 +197,52 @@ const DataDrillModal = ({ isOpen, onClose, type, data, title }) => {
     const regionData = Object.entries(regionStats).map(([region, stats]) => ({
       region,
       ...stats
-    }));
+    })).sort((a, b) => b.count - a.count);
+
+    const hasStats = regionData.length > 0;
 
     return (
       <div className="tables-container">
         <div className="table-section">
-          <h3>地区订单统计</h3>
-          <div className="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>地区</th>
-                  <th>订单数</th>
-                  <th>总金额</th>
-                  <th>成功</th>
-                  <th>失败</th>
-                  <th>成功率</th>
-                </tr>
-              </thead>
-              <tbody>
-                {regionData.map((item, index) => (
-                  <tr key={index}>
-                    <td>{item.region}</td>
-                    <td>{item.count}</td>
-                    <td>¥{item.totalAmount?.toFixed(2)}</td>
-                    <td>{item.success}</td>
-                    <td className={item.failed > 0 ? 'status-failed' : ''}>{item.failed}</td>
-                    <td>{item.count > 0 ? ((item.success / item.count) * 100).toFixed(1) : 0}%</td>
+          <h3>地区订单统计（共 {recentOrders.length} 条订单）</h3>
+          {hasStats ? (
+            <div className="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>排名</th>
+                    <th>地区</th>
+                    <th>订单数</th>
+                    <th>总金额</th>
+                    <th>成功</th>
+                    <th>失败</th>
+                    <th>成功率</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {regionData.map((item, index) => (
+                    <tr key={index}>
+                      <td>
+                        <span className={`rank-badge rank-${index < 3 ? index + 1 : 'other'}`}>
+                          {index + 1}
+                        </span>
+                      </td>
+                      <td><strong>{item.region}</strong></td>
+                      <td>{item.count}</td>
+                      <td>¥{item.totalAmount?.toFixed(2) || '0.00'}</td>
+                      <td className="status-success">{item.success}</td>
+                      <td className={item.failed > 0 ? 'status-failed' : ''}>{item.failed}</td>
+                      <td className={item.count > 0 && (item.success / item.count) >= 0.9 ? 'status-success' : ''}>
+                        {item.count > 0 ? `${((item.success / item.count) * 100).toFixed(1)}%` : '0%'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            renderEmptyState('暂无地区统计数据')
+          )}
         </div>
       </div>
     );
@@ -194,52 +250,90 @@ const DataDrillModal = ({ isOpen, onClose, type, data, title }) => {
 
   const renderSankeyTable = () => {
     const recentOrders = data?.recentOrders || [];
+    const hasOrders = Array.isArray(recentOrders) && recentOrders.length > 0;
+
+    if (!hasOrders) {
+      return (
+        <div className="tables-container">
+          <div className="table-section">
+            <h3>渠道转化统计</h3>
+            {renderEmptyState('暂无订单数据，无法统计渠道转化')}
+          </div>
+        </div>
+      );
+    }
+
     const channelStats = {};
     
     recentOrders.forEach(order => {
+      if (!order.channel) return;
       if (!channelStats[order.channel]) {
-        channelStats[order.channel] = { count: 0, totalAmount: 0, success: 0 };
+        channelStats[order.channel] = { count: 0, totalAmount: 0, success: 0, failed: 0 };
       }
       channelStats[order.channel].count++;
       channelStats[order.channel].totalAmount += order.amount || 0;
       if (order.status === '成功') {
         channelStats[order.channel].success++;
+      } else {
+        channelStats[order.channel].failed++;
       }
     });
 
     const channelData = Object.entries(channelStats).map(([channel, stats]) => ({
       channel,
       ...stats
-    }));
+    })).sort((a, b) => b.count - a.count);
+
+    const hasStats = channelData.length > 0;
 
     return (
       <div className="tables-container">
         <div className="table-section">
-          <h3>渠道转化统计</h3>
-          <div className="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>渠道</th>
-                  <th>订单数</th>
-                  <th>总金额</th>
-                  <th>成功</th>
-                  <th>成功率</th>
-                </tr>
-              </thead>
-              <tbody>
-                {channelData.map((item, index) => (
-                  <tr key={index}>
-                    <td>{item.channel}</td>
-                    <td>{item.count}</td>
-                    <td>¥{item.totalAmount?.toFixed(2)}</td>
-                    <td>{item.success}</td>
-                    <td>{item.count > 0 ? ((item.success / item.count) * 100).toFixed(1) : 0}%</td>
+          <h3>渠道转化统计（共 {recentOrders.length} 条订单）</h3>
+          {hasStats ? (
+            <div className="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>排名</th>
+                    <th>渠道</th>
+                    <th>订单数</th>
+                    <th>占比</th>
+                    <th>总金额</th>
+                    <th>成功</th>
+                    <th>失败</th>
+                    <th>成功率</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {channelData.map((item, index) => {
+                    const totalOrders = recentOrders.length;
+                    const percentage = totalOrders > 0 ? (item.count / totalOrders) * 100 : 0;
+                    return (
+                      <tr key={index}>
+                        <td>
+                          <span className={`rank-badge rank-${index < 3 ? index + 1 : 'other'}`}>
+                            {index + 1}
+                          </span>
+                        </td>
+                        <td><strong>{item.channel}</strong></td>
+                        <td>{item.count}</td>
+                        <td>{percentage.toFixed(1)}%</td>
+                        <td>¥{item.totalAmount?.toFixed(2) || '0.00'}</td>
+                        <td className="status-success">{item.success}</td>
+                        <td className={item.failed > 0 ? 'status-failed' : ''}>{item.failed}</td>
+                        <td className={item.count > 0 && (item.success / item.count) >= 0.9 ? 'status-success' : ''}>
+                          {item.count > 0 ? `${((item.success / item.count) * 100).toFixed(1)}%` : '0%'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            renderEmptyState('暂无渠道统计数据')
+          )}
         </div>
       </div>
     );
@@ -247,6 +341,12 @@ const DataDrillModal = ({ isOpen, onClose, type, data, title }) => {
 
   const renderGaugeTable = () => {
     const recentServer = data?.recentServer || [];
+    const hasData = Array.isArray(recentServer) && recentServer.length > 0;
+
+    if (!hasData) {
+      return renderEmptyState('暂无服务器性能数据');
+    }
+
     return (
       <div className="tables-container">
         <div className="table-section">
@@ -266,14 +366,14 @@ const DataDrillModal = ({ isOpen, onClose, type, data, title }) => {
               <tbody>
                 {recentServer.map((server, index) => (
                   <tr key={index}>
-                    <td>{new Date(server.timestamp).toLocaleString('zh-CN')}</td>
+                    <td>{server.timestamp ? new Date(server.timestamp).toLocaleString('zh-CN') : '-'}</td>
                     <td className={server.cpuUsage > 80 ? 'status-failed' : ''}>
-                      {server.cpuUsage?.toFixed(1)}%
+                      {server.cpuUsage != null ? `${server.cpuUsage.toFixed(1)}%` : '-'}
                     </td>
-                    <td>{server.memoryUsage?.toFixed(1)}%</td>
-                    <td>{server.diskUsage?.toFixed(1)}%</td>
-                    <td>{server.networkIn} KB/s</td>
-                    <td>{server.networkOut} KB/s</td>
+                    <td>{server.memoryUsage != null ? `${server.memoryUsage.toFixed(1)}%` : '-'}</td>
+                    <td>{server.diskUsage != null ? `${server.diskUsage.toFixed(1)}%` : '-'}</td>
+                    <td>{server.networkIn != null ? `${server.networkIn} KB/s` : '-'}</td>
+                    <td>{server.networkOut != null ? `${server.networkOut} KB/s` : '-'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -288,39 +388,53 @@ const DataDrillModal = ({ isOpen, onClose, type, data, title }) => {
     const recentOrders = data?.recentOrders || [];
     const recentErrors = data?.recentErrors || [];
 
+    const hasOrders = Array.isArray(recentOrders) && recentOrders.length > 0;
+    const hasErrors = Array.isArray(recentErrors) && recentErrors.length > 0;
+
+    if (!hasOrders && !hasErrors) {
+      return renderEmptyState('暂无关键词相关数据');
+    }
+
     return (
       <div className="tables-container">
-        <div className="table-section">
-          <h3>关键词相关订单</h3>
-          <div className="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>订单号</th>
-                  <th>渠道</th>
-                  <th>金额</th>
-                  <th>地区</th>
-                  <th>状态</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentOrders.slice(0, 15).map((order, index) => (
-                  <tr key={index}>
-                    <td>{order.id}</td>
-                    <td>{order.channel}</td>
-                    <td>¥{order.amount?.toFixed(2)}</td>
-                    <td>{order.region}</td>
-                    <td className={order.status === '成功' ? 'status-success' : 'status-failed'}>
-                      {order.status}
-                    </td>
+        {hasOrders ? (
+          <div className="table-section">
+            <h3>关键词相关订单（共 {recentOrders.length} 条）</h3>
+            <div className="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>订单号</th>
+                    <th>渠道</th>
+                    <th>金额</th>
+                    <th>地区</th>
+                    <th>状态</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {recentOrders.slice(0, 15).map((order, index) => (
+                    <tr key={index}>
+                      <td>{order.id || '-'}</td>
+                      <td>{order.channel || '-'}</td>
+                      <td>¥{order.amount?.toFixed(2) || '0.00'}</td>
+                      <td>{order.region || '-'}</td>
+                      <td className={order.status === '成功' ? 'status-success' : 'status-failed'}>
+                        {order.status || '-'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="table-section">
+            <h3>关键词相关订单</h3>
+            {renderEmptyState('暂无订单数据')}
+          </div>
+        )}
 
-        {recentErrors.length > 0 && (
+        {hasErrors ? (
           <div className="table-section">
             <h3>最近错误记录</h3>
             <div className="table-wrapper">
@@ -336,17 +450,21 @@ const DataDrillModal = ({ isOpen, onClose, type, data, title }) => {
                 <tbody>
                   {recentErrors.map((error, index) => (
                     <tr key={index}>
-                      <td>{new Date(error.timestamp).toLocaleString('zh-CN')}</td>
+                      <td>{error.timestamp ? new Date(error.timestamp).toLocaleString('zh-CN') : '-'}</td>
                       <td className={error.rate > 5 ? 'status-failed' : ''}>
-                        {error.rate?.toFixed(2)}%
+                        {error.rate != null ? `${error.rate.toFixed(2)}%` : '-'}
                       </td>
-                      <td>{error.total}</td>
+                      <td>{error.total ?? '-'}</td>
                       <td>
-                        {error.byType?.map((type, idx) => (
-                          <span key={idx} className="error-type">
-                            {type.type}: {type.count}
-                          </span>
-                        ))}
+                        {error.byType && error.byType.length > 0 ? (
+                          error.byType.map((type, idx) => (
+                            <span key={idx} className="error-type">
+                              {type.type}: {type.count}
+                            </span>
+                          ))
+                        ) : (
+                          '-'
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -354,7 +472,7 @@ const DataDrillModal = ({ isOpen, onClose, type, data, title }) => {
               </table>
             </div>
           </div>
-        )}
+        ) : null}
       </div>
     );
   };

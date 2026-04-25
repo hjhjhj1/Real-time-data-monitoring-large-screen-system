@@ -231,6 +231,11 @@ function generateData() {
   const serverMetrics = generateServerMetrics();
   const errorData = generateErrorData();
   
+  for (let i = 0; i < Math.min(orderVolume, 10); i++) {
+    generateOrderData();
+  }
+  generateUserActivityData();
+  
   historicalData.orderVolume.push({ timestamp, value: orderVolume });
   historicalData.userActivity.push({ timestamp, value: userActivity });
   historicalData.serverLoad.push({ 

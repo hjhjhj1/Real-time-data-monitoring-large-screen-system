@@ -294,3 +294,121 @@ tbody tr:hover {
   font-size: 1.2rem;
   border-width: 2px;
 }
+
+/* 空状态样式 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  background: rgba(79, 195, 247, 0.05);
+  border: 1px dashed rgba(79, 195, 247, 0.3);
+  border-radius: 8px;
+}
+
+.empty-icon {
+  font-size: 3rem;
+  margin-bottom: 15px;
+  opacity: 0.6;
+}
+
+.empty-message {
+  color: #4fc3f7;
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.empty-hint {
+  color: #b0bec5;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+/* 排名徽章样式 */
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-weight: bold;
+  font-size: 0.85rem;
+  color: #fff;
+}
+
+.rank-badge.rank-1 {
+  background: linear-gradient(135deg, #ffd700 0%, #ffb700 100%);
+  box-shadow: 0 2px 8px rgba(255, 215, 0, 0.4);
+}
+
+.rank-badge.rank-2 {
+  background: linear-gradient(135deg, #c0c0c0 0%, #a0a0a0 100%);
+  box-shadow: 0 2px 8px rgba(192, 192, 192, 0.4);
+}
+
+.rank-badge.rank-3 {
+  background: linear-gradient(135deg, #cd7f32 0%, #a86329 100%);
+  box-shadow: 0 2px 8px rgba(205, 127, 50, 0.4);
+}
+
+.rank-badge.rank-other {
+  background: rgba(79, 195, 247, 0.3);
+  color: #4fc3f7;
+  border: 1px solid rgba(79, 195, 247, 0.5);
+}
+
+/* 1920x1080 分辨率空状态样式 */
+.layout-container[data-screen="1920x1080"] .empty-state {
+  padding: 40px 15px;
+}
+
+.layout-container[data-screen="1920x1080"] .empty-icon {
+  font-size: 2.5rem;
+  margin-bottom: 12px;
+}
+
+.layout-container[data-screen="1920x1080"] .empty-message {
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+
+.layout-container[data-screen="1920x1080"] .empty-hint {
+  font-size: 0.8rem;
+}
+
+.layout-container[data-screen="1920x1080"] .rank-badge {
+  width: 24px;
+  height: 24px;
+  font-size: 0.75rem;
+}
+
+/* 3840x2160 分辨率空状态样式 */
+.layout-container[data-screen="3840x2160"] .empty-state {
+  padding: 90px 30px;
+  border-radius: 12px;
+  border-width: 2px;
+}
+
+.layout-container[data-screen="3840x2160"] .empty-icon {
+  font-size: 4.5rem;
+  margin-bottom: 22px;
+}
+
+.layout-container[data-screen="3840x2160"] .empty-message {
+  font-size: 1.65rem;
+  margin-bottom: 12px;
+}
+
+.layout-container[data-screen="3840x2160"] .empty-hint {
+  font-size: 1.35rem;
+}
+
+.layout-container[data-screen="3840x2160"] .rank-badge {
+  width: 42px;
+  height: 42px;
+  font-size: 1.27rem;
+}
